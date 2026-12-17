@@ -69,8 +69,7 @@ npx tsc -p tsconfig.spec.json --noEmit   # type-check de los tests
 - **Terminal**: usa sintaxis compatible con PowerShell 5.1/7 en este entorno Windows; evita operadores exclusivos de PowerShell 7 cuando el destino sea otra shell.
 - Commits: Conventional Commits (validado por commitlint + husky `commit-msg`; PR titles tambien validados). **El agente no ejecuta commit ni push** — ver la regla de arriba. Pre-commit: ESLint + Prettier via lint-staged.
 - CI en `.github/workflows/`: workflow por concern (lint, test, build, commitlint, security, deploy, pr-lint, auto-pr, version-bump) en push/PR a `main`/`develop`. Deploy a GitHub Pages desde `main` (`/`) y `develop` (`/preview/`).
-- `coverage/` y `dist/` son artefactos generados; no editarlos a mano. **Node**: requiere `^22.22.3` o superior (requisito de Angular 22); npm `>=8`.
-- **Dependencias**: el repo **NO versiona `package-lock.json`** (esta en `.gitignore`); instala siempre con `npm install` (nunca `npm ci`, no hay lockfile que instalar). **Node**: requiere `^22.22.3` o superior (requisito de Angular 22); npm `>=8`.
+- `coverage/` y `dist/` son artefactos generados; no editarlos a mano. **Dependencias**: el repo **NO versiona `package-lock.json`** (esta en `.gitignore`); instala siempre con `npm install` (nunca `npm ci`, no hay lockfile que instalar). **Node**: requiere `^22.22.3` o superior (requisito de Angular 22); npm `>=8`.
 
 ## Skills y gobierno (directorio `.github`)
 
