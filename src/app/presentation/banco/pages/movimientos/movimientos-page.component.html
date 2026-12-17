@@ -1,0 +1,119 @@
+<section class="pagina">
+  <h1 class="titulo">Movimientos</h1>
+
+  @if (error() && movimientos().length === 0 && !cargando()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (mensaje()) {
+    <p class="exito">{{ mensaje() }}</p>
+  }
+
+  <div class="panel">
+    <div class="selectores">
+      @if (cargandoCatalogo()) {
+        <div class="skeleton-campo"></div>
+      } @else {
+        <app-selector-buscador
+          [opciones]="opcionesClientes()"
+          etiqueta="Cliente"
+          placeholder="Buscar cliente..."
+          [(seleccion)]="clienteId"
+          (seleccionChange)="seleccionarCliente($event)"
+        />
+      }
+
+      @if (cuentas().length > 0) {
+        <app-selector-buscador
+          [opciones]="opcionesCuentas()"
+          etiqueta="Cuenta"
+          placeholder="Buscar cuenta..."
+          [(seleccion)]="numeroCuenta"
+          (seleccionChange)="seleccionarCuenta($event)"
+        />
+      }
+    </div>
+
+    <div class="acciones-panel">
+      <a class="boton-nuevo" [routerLink]="['/', routes.BANCO, routes.MOVIMIENTOS, routes.NUEVO]"
+        >Nuevo</a
+      >
+    </div>
+  </div>
+
+  @if (cargando() && movimientos().length === 0) {
+    <div class="tabla-wrap">
+      <table class="tabla" aria-hidden="true">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Saldo</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of [1, 2, 3, 4]; track fila) {
+            <tr>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (error() && movimientos().length === 0) {
+    <app-sin-datos [detalle]="error()" (reintentar)="reintentar()" />
+  } @else if (mensaje() && movimientos().length === 0) {
+    <app-sin-datos
+      variante="vacio"
+      titulo="Sin movimientos"
+      [mensaje]="mensaje()"
+      [mostrarReintentar]="false"
+    />
+  } @else if (movimientos().length > 0) {
+    <div class="tabla-wrap">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Saldo</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (movimiento of movimientos(); track movimiento.movimientoId) {
+            <tr>
+              <td>{{ movimiento.movimientoId }}</td>
+              <td>{{ formatearFechaHora(movimiento.fecha) }}</td>
+              <td>
+                <span class="tipo" [class.retiro]="movimiento.tipoMovimiento === 'RETIRO'">
+                  {{ movimiento.tipoMovimiento }}
+                </span>
+              </td>
+              <td>{{ movimiento.valor | number: '1.2-2' }}</td>
+              <td>{{ movimiento.saldo | number: '1.2-2' }}</td>
+              <td class="acciones">
+                <button class="boton-secundario" type="button" (click)="eliminar(movimiento)">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (cargando() && movimientos().length > 0) {
+  <app-cargando-overlay mensaje="Procesando..." />
+}

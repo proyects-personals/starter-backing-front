@@ -1,0 +1,52 @@
+@if (abierto()) {
+  <div class="fondo" (click)="cerrar()" aria-hidden="true"></div>
+}
+<div class="selector">
+  @if (etiqueta()) {
+    <span class="etiqueta">{{ etiqueta() }}</span>
+  }
+  <button
+    class="campo"
+    type="button"
+    (click)="alternar()"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="abierto()"
+  >
+    @if (etiquetaSeleccionada()) {
+      <span class="valor">{{ etiquetaSeleccionada() }}</span>
+    } @else {
+      <span class="valor vacio">{{ placeholder() }}</span>
+    }
+    <span class="flecha" aria-hidden="true"></span>
+  </button>
+
+  @if (abierto()) {
+    <div class="lista">
+      <input
+        class="buscador"
+        type="text"
+        [placeholder]="placeholder()"
+        [value]="filtro()"
+        (input)="alFiltrar($event)"
+      />
+      <ul role="listbox">
+        @for (opcion of opcionesFiltradas(); track opcion.id) {
+          <li>
+            <button
+              class="opcion"
+              type="button"
+              role="option"
+              [attr.aria-selected]="opcion.id === seleccion()"
+              [class.seleccionada]="opcion.id === seleccion()"
+              (click)="seleccionar(opcion)"
+            >
+              {{ opcion.etiqueta }}
+            </button>
+          </li>
+        } @empty {
+          <li class="sin-resultados">Sin resultados</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

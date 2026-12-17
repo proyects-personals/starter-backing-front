@@ -1,0 +1,28 @@
+<button class="menu-toggle" type="button" (click)="alternarMenu()" aria-label="Alternar menu">
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+
+<header class="banco-header">
+  <div class="logo">
+    <span class="logo-icono" aria-hidden="true"></span>
+    <span class="logo-texto">BANCO</span>
+  </div>
+</header>
+
+<nav class="sidebar" [class.sidebar-abierto]="menuAbierto()" aria-label="Navegacion principal">
+  <ul>
+    @for (item of items; track item.ruta) {
+      <li>
+        <a [routerLink]="item.ruta" routerLinkActive="activo" (click)="cerrarMenu()">{{
+          item.etiqueta
+        }}</a>
+      </li>
+    }
+  </ul>
+</nav>
+
+<main class="contenido">
+  <router-outlet />
+</main>

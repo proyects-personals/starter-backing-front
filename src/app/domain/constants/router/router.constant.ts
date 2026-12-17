@@ -1,0 +1,26 @@
+/**
+ * @file app.routes
+ * @description Definición centralizada de rutas de la aplicación
+ *
+ * @author Steveen Cues
+ * @version 1.0.0
+ */
+
+export const APP_ROUTES = {
+  ROOT: '/',
+  LOGIN: 'login',
+  WELCOME: 'bienvenidos',
+  GUIDE: 'guia',
+  BRIEFCASE: 'portafolio',
+  REGISTER: 'registro',
+  HOME: 'home',
+  NOT_FOUND: '404',
+  BANCO: 'banco',
+  CLIENTES: 'clientes',
+  CUENTAS: 'cuentas',
+  MOVIMIENTOS: 'movimientos',
+  REPORTES: 'reportes',
+  NUEVO: 'nuevo',
+  EDITAR: 'editar',
+  PARAM_ID: 'id',
+};

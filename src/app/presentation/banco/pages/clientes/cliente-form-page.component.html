@@ -1,0 +1,72 @@
+<section class="pagina">
+  <a class="volver" [routerLink]="['/', routes.BANCO, routes.CLIENTES]">&larr; Volver a clientes</a>
+
+  <h1 class="titulo">{{ editandoId() !== null ? 'Editar cliente' : 'Nuevo cliente' }}</h1>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (cargando() && editandoId() !== null) {
+    <p class="cargando">Cargando...</p>
+  } @else {
+    <form class="formulario" (submit)="guardar(); $event.preventDefault()">
+      <label>
+        Nombre
+        <input
+          type="text"
+          name="nombre"
+          required
+          maxlength="120"
+          [value]="nombre()"
+          (input)="alCambiarNombre($event)"
+        />
+      </label>
+      <label>
+        Direccion
+        <input
+          type="text"
+          name="direccion"
+          required
+          maxlength="200"
+          [value]="direccion()"
+          (input)="alCambiarDireccion($event)"
+        />
+      </label>
+      <label>
+        Telefono
+        <input
+          type="text"
+          name="telefono"
+          required
+          maxlength="30"
+          [value]="telefono()"
+          (input)="alCambiarTelefono($event)"
+        />
+      </label>
+      @if (editandoId() === null) {
+        <label>
+          Contrasena
+          <input
+            type="password"
+            name="contrasena"
+            required
+            minlength="4"
+            [value]="contrasena()"
+            (input)="alCambiarContrasena($event)"
+          />
+        </label>
+      }
+      <div class="acciones">
+        <button class="boton-secundario" type="button" (click)="cancelar()">Cancelar</button>
+        <button class="boton-nuevo" type="submit" [disabled]="cargando() || !formularioValido()">
+          Guardar
+        </button>
+      </div>
+    </form>
+  }
+</section>
+
+@if (cargando() && editandoId() !== null) {
+  <app-cargando-overlay mensaje="Guardando cliente..." />
+}

@@ -1,0 +1,127 @@
+<section class="pagina">
+  <h1 class="titulo">Clientes</h1>
+
+  <div class="barra">
+    <input
+      class="buscador"
+      type="text"
+      placeholder="Buscar"
+      [value]="busqueda()"
+      (input)="alCambiarBusqueda($event)"
+      aria-label="Buscar cliente"
+    />
+    <a class="boton-nuevo" [routerLink]="['/', routes.BANCO, routes.CLIENTES, routes.NUEVO]"
+      >Nuevo</a
+    >
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <div class="tabla-wrap">
+      <table class="tabla" aria-hidden="true">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Direccion</th>
+            <th>Telefono</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of [1, 2, 3, 4, 5]; track fila) {
+            <tr>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (error()) {
+    <app-sin-datos [detalle]="error()" (reintentar)="cargar()" />
+  } @else {
+    <div class="tabla-wrap">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Direccion</th>
+            <th>Telefono</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cliente of clientesFiltrados(); track cliente.clienteId) {
+            <tr>
+              <td>{{ cliente.clienteId }}</td>
+              <td>{{ cliente.nombre }}</td>
+              <td>{{ cliente.direccion }}</td>
+              <td>{{ cliente.telefono }}</td>
+              <td>
+                <span class="estado" [class.activo]="cliente.estado">{{
+                  cliente.estado ? 'Activo' : 'Inactivo'
+                }}</span>
+              </td>
+              <td class="acciones">
+                <a
+                  class="boton-secundario"
+                  [routerLink]="[
+                    '/',
+                    routes.BANCO,
+                    routes.CLIENTES,
+                    cliente.clienteId,
+                    routes.EDITAR,
+                  ]"
+                >
+                  Editar
+                </a>
+                <button class="boton-secundario" type="button" (click)="alternarEstado(cliente)">
+                  {{ cliente.estado ? 'Desactivar' : 'Activar' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="vacio">Sin clientes</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginado">
+      <button
+        class="boton-secundario"
+        type="button"
+        (click)="paginaAnterior()"
+        [disabled]="pagina() === 0"
+      >
+        Anterior
+      </button>
+      <span>Pagina {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+      <button
+        class="boton-secundario"
+        type="button"
+        (click)="paginaSiguiente()"
+        [disabled]="pagina() >= totalPaginas() - 1"
+      >
+        Siguiente
+      </button>
+    </div>
+  }
+</section>
+
+@if (cargando()) {
+  <app-cargando-overlay mensaje="Procesando..." />
+}

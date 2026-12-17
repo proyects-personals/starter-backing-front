@@ -1,0 +1,148 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  font-size: 16px;
+  background: #fbfcfe;
+}
+
+.banco-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-bottom: 1px solid #dfe3ea;
+  z-index: 20;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icono {
+  width: 26px;
+  height: 19px;
+  border: 2.5px solid #1a3c8f;
+  border-radius: 4px;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    width: 10px;
+    height: 7px;
+    background: #1a3c8f;
+    border-radius: 1px;
+  }
+}
+
+.logo-texto {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #1a3c8f;
+}
+
+.menu-toggle {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 40;
+  width: 44px;
+  height: 40px;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 10px;
+  background: #ffffff;
+  border: 1px solid #c9cfd8;
+  border-radius: 8px;
+  cursor: pointer;
+
+  span {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background: #1a3c8f;
+    border-radius: 1px;
+  }
+}
+
+.sidebar {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  bottom: 0;
+  width: 230px;
+  background: #ffffff;
+  border-right: 1px solid #dfe3ea;
+  padding: 10px 0;
+  z-index: 10;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    display: block;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #3d4757;
+    text-decoration: none;
+    border-bottom: 1px solid #f0f2f6;
+
+    &:hover {
+      background: #f6f8fb;
+    }
+
+    &.activo {
+      background: #eef2fb;
+      color: #1a3c8f;
+      font-weight: 600;
+      border-left: 4px solid #1a3c8f;
+      padding-left: 16px;
+    }
+  }
+}
+
+.contenido {
+  margin-top: 64px;
+  margin-left: 230px;
+  padding: 28px 32px;
+  min-height: calc(100vh - 64px);
+  background: #fbfcfe;
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: flex;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    z-index: 30;
+    box-shadow: 0 0 16px rgba(26, 34, 51, 0.15);
+
+    &.sidebar-abierto {
+      transform: translateX(0);
+    }
+  }
+
+  .contenido {
+    margin-left: 0;
+    padding: 20px 16px;
+  }
+}
