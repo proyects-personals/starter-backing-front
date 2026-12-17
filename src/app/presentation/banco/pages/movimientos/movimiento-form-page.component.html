@@ -1,0 +1,75 @@
+<section class="pagina">
+  <a class="volver" [routerLink]="['/', routes.BANCO, routes.MOVIMIENTOS]"
+    >&larr; Volver a movimientos</a
+  >
+
+  <h1 class="titulo">Nuevo movimiento</h1>
+
+  @if (error() && cargandoCatalogo()) {
+    <app-sin-datos [detalle]="error()" (reintentar)="reintentarCatalogo()" />
+  }
+  @if (error() && !cargandoCatalogo()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (registrado(); as movimiento) {
+    <p class="exito">
+      Movimiento registrado. Saldo disponible de la cuenta {{ movimiento.cuenta?.numeroCuenta }}:
+      {{ movimiento.saldo | number: '1.2-2' }}
+    </p>
+  }
+
+  <form class="formulario" (submit)="guardar(); $event.preventDefault()">
+    <div class="selectores">
+      @if (cargandoCatalogo()) {
+        <div class="skeleton-campo"></div>
+      } @else {
+        <app-selector-buscador
+          [opciones]="opcionesClientes()"
+          etiqueta="Cliente"
+          placeholder="Buscar cliente..."
+          [(seleccion)]="clienteId"
+          (seleccionChange)="seleccionarCliente($event)"
+        />
+      }
+
+      @if (cuentas().length > 0) {
+        <app-selector-buscador
+          [opciones]="opcionesCuentas()"
+          etiqueta="Cuenta"
+          placeholder="Buscar cuenta..."
+          [(seleccion)]="numeroCuenta"
+        />
+      }
+    </div>
+
+    <label>
+      Tipo de movimiento
+      <select name="tipoMovimiento" [value]="tipoMovimiento()" (change)="alCambiarTipo($event)">
+        <option value="DEPOSITO">Deposito</option>
+        <option value="RETIRO">Retiro</option>
+      </select>
+    </label>
+    <label>
+      Valor
+      <input
+        type="number"
+        name="valor"
+        min="0.01"
+        step="0.01"
+        required
+        [value]="valor()"
+        (input)="alCambiarValor($event)"
+      />
+    </label>
+    <div class="acciones">
+      <button class="boton-secundario" type="button" (click)="volver()">Cancelar</button>
+      <button class="boton-nuevo" type="submit" [disabled]="cargando() || !formularioValido()">
+        Registrar
+      </button>
+    </div>
+  </form>
+</section>
+
+@if (cargando()) {
+  <app-cargando-overlay mensaje="Registrando movimiento..." />
+}

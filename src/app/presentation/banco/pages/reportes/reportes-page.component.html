@@ -1,0 +1,183 @@
+<section class="pagina">
+  <h1 class="titulo">Reportes</h1>
+
+  @if (error() && cargandoCatalogo()) {
+    <app-sin-datos [detalle]="error()" (reintentar)="reintentarCatalogo()" />
+  }
+  @if (error() && !cargandoCatalogo()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <form class="panel" (submit)="consultar(); $event.preventDefault()">
+    <h2>Estado de cuenta</h2>
+
+    @if (cargandoCatalogo()) {
+      <div class="skeleton-campo"></div>
+    } @else {
+      <app-selector-buscador
+        [opciones]="opcionesClientes()"
+        etiqueta="Cliente"
+        placeholder="Buscar cliente..."
+        [(seleccion)]="clienteId"
+      />
+    }
+
+    <div class="fechas">
+      <label>
+        Fecha inicio
+        <input
+          type="date"
+          name="fechaInicio"
+          [ngModel]="fechaInicio()"
+          (ngModelChange)="fechaInicio.set($event)"
+        />
+      </label>
+      <label>
+        Fecha fin
+        <input
+          type="date"
+          name="fechaFin"
+          [ngModel]="fechaFin()"
+          (ngModelChange)="fechaFin.set($event)"
+        />
+      </label>
+    </div>
+    <div class="acciones-form">
+      <button
+        class="boton-secundario"
+        type="button"
+        (click)="descargarPdf()"
+        [disabled]="cargando() || !formularioValido()"
+      >
+        Descargar PDF
+      </button>
+      <button class="boton-nuevo" type="submit" [disabled]="cargando() || !formularioValido()">
+        Consultar
+      </button>
+    </div>
+  </form>
+
+  @if (cargando()) {
+    <div class="tabla-wrap">
+      <table class="tabla" aria-hidden="true">
+        <thead>
+          <tr>
+            <th>Numero</th>
+            <th>Tipo</th>
+            <th>Saldo inicial</th>
+            <th>Saldo disponible</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of [1, 2, 3]; track fila) {
+            <tr>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+              <td><span class="skeleton-linea"></span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (reporte(); as datos) {
+    <div class="resumen">
+      <div class="tarjeta">
+        <span class="tarjeta-etiqueta">Cliente</span>
+        <span class="tarjeta-valor">{{ datos.nombreCliente }}</span>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta-etiqueta">Total creditos</span>
+        <span class="tarjeta-valor positivo">{{ datos.totalCreditos | number: '1.2-2' }}</span>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta-etiqueta">Total debitos</span>
+        <span class="tarjeta-valor negativo">{{ datos.totalDebitos | number: '1.2-2' }}</span>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta-etiqueta">Saldo total</span>
+        <span class="tarjeta-valor">{{ datos.saldoTotal | number: '1.2-2' }}</span>
+      </div>
+    </div>
+
+    <h2 class="subtitulo">Cuentas</h2>
+    <div class="tabla-wrap">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Numero</th>
+            <th>Tipo</th>
+            <th>Saldo inicial</th>
+            <th>Saldo disponible</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cuenta of datos.cuentas; track cuenta.numeroCuenta) {
+            <tr>
+              <td>{{ cuenta.numeroCuenta }}</td>
+              <td>{{ cuenta.tipoCuenta }}</td>
+              <td>{{ cuenta.saldoInicial | number: '1.2-2' }}</td>
+              <td>{{ cuenta.saldoDisponible | number: '1.2-2' }}</td>
+              <td>{{ cuenta.estado ? 'Activa' : 'Inactiva' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="celda-vacia">
+                <app-sin-datos
+                  variante="vacio"
+                  titulo="Sin cuentas"
+                  mensaje="El cliente no tiene cuentas registradas."
+                  [mostrarReintentar]="false"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="subtitulo">Movimientos</h2>
+    <div class="tabla-wrap">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Cuenta</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Saldo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (movimiento of datos.movimientos; track movimiento.movimientoId) {
+            <tr>
+              <td>{{ formatearFechaHora(movimiento.fecha) }}</td>
+              <td>{{ movimiento.cuenta?.numeroCuenta ?? '-' }}</td>
+              <td>{{ movimiento.tipoMovimiento }}</td>
+              <td>{{ movimiento.valor | number: '1.2-2' }}</td>
+              <td>{{ movimiento.saldo | number: '1.2-2' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="celda-vacia">
+                <app-sin-datos
+                  variante="vacio"
+                  titulo="Sin movimientos"
+                  mensaje="El cliente no tiene movimientos en el periodo seleccionado."
+                  [mostrarReintentar]="false"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (cargando()) {
+  <app-cargando-overlay mensaje="Generando reporte..." />
+}
